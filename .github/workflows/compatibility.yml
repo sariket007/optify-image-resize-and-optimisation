@@ -32,4 +32,4 @@ jobs:
 
       - name: Run PHPMD
         if: matrix.php == '8.3'
-        run: phpmd includes,optify-image-resize-and-optimisation.php,uninstall.php text phpmd.xml.dist
+        run: phpmd analyze includes optify-image-resize-and-optimisation.php uninstall.php
