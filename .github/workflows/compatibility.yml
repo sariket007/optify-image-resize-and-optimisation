@@ -1,0 +1,35 @@
+name: Compatibility, PHPCS & PHPMD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Weekly check against upcoming PHP & WordPress releases
+    - cron: '0 6 * * 1'
+
+jobs:
+  php-lint-and-quality:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.0', '8.1', '8.2', '8.3', '8.4' ]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: gd, imagick
+          tools: phpcs, phpmd
+
+      - name: PHP Syntax Lint
+        run: find . -name "*.php" -not -path "./vendor/*" -print0 | xargs -0 -n1 php -l
+
+      - name: Run PHPMD
+        if: matrix.php == '8.3'
+        run: phpmd includes,optify-image-resize-and-optimisation.php,uninstall.php text phpmd.xml.dist

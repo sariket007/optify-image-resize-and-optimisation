@@ -1,0 +1,11 @@
+.git
+.github
+.gitignore
+.distignore
+.wordpress-org
+phpcs.xml.dist
+phpmd.xml.dist
+composer.json
+composer.lock
+vendor
+node_modules
