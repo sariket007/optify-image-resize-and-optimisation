@@ -85,24 +85,20 @@ class Settings {
 	 * @return array<string, int|string>
 	 */
 	public function sanitize( $input ): array {
-		$data = is_array( $input ) ? $input : array();
-		$mode = isset( $data['runtime_mode'] ) ? sanitize_key( (string) $data['runtime_mode'] ) : 'compress';
+		$merged = wp_parse_args( is_array( $input ) ? $input : array(), $this->get_defaults() );
+		$mode   = sanitize_key( (string) $merged['runtime_mode'] );
 
 		if ( ! in_array( $mode, self::ALLOWED_MODES, true ) ) {
 			$mode = 'compress';
 		}
 
-		$quality = isset( $data['runtime_quality'] ) ? (int) $data['runtime_quality'] : 80;
-		$max_w   = isset( $data['runtime_max_w'] ) ? (int) $data['runtime_max_w'] : 1920;
-		$max_h   = isset( $data['runtime_max_h'] ) ? (int) $data['runtime_max_h'] : 1920;
-
 		return array(
-			'runtime_enabled'       => ! empty( $data['runtime_enabled'] ) ? 1 : 0,
+			'runtime_enabled'       => (int) ! empty( $merged['runtime_enabled'] ),
 			'runtime_mode'          => $mode,
-			'runtime_quality'       => max( 10, min( 100, $quality ) ),
-			'runtime_max_w'         => max( 0, $max_w ),
-			'runtime_max_h'         => max( 0, $max_h ),
-			'disable_wp_big_scaled' => ! empty( $data['disable_wp_big_scaled'] ) ? 1 : 0,
+			'runtime_quality'       => max( 10, min( 100, (int) $merged['runtime_quality'] ) ),
+			'runtime_max_w'         => max( 0, (int) $merged['runtime_max_w'] ),
+			'runtime_max_h'         => max( 0, (int) $merged['runtime_max_h'] ),
+			'disable_wp_big_scaled' => (int) ! empty( $merged['disable_wp_big_scaled'] ),
 		);
 	}
 
